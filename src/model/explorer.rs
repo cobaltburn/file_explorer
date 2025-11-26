@@ -1,22 +1,27 @@
-use crate::model::{file_model::FileModel, top_bar_model::TopBarModel};
+use crate::model::{file_model::FileModel, side_bar_model::SideBarModel};
 use std::{env, path::PathBuf};
 
 #[derive(Debug, Clone)]
 pub struct Explorer {
-    pub file_model: FileModel,
-    pub top_bar_model: TopBarModel,
+    pub active_tab: usize,
+    pub file_models: Vec<FileModel>,
+    pub side_bar_model: SideBarModel,
 }
 
 // TODO deal with different icon locations
 impl Default for Explorer {
     fn default() -> Self {
-        let current_dir = env::home_dir().unwrap_or(PathBuf::from("/"));
-        let bar_path = current_dir.to_str().unwrap_or_default().to_string();
-        let icons = current_dir.join(".local/share/icons/Sweet-Purple/Places");
+        let home = env::home_dir().unwrap_or(PathBuf::from("/"));
+        let icons = home.join(".local/share/icons/Sweet-Purple/Places");
 
         Explorer {
-            top_bar_model: TopBarModel::new(bar_path),
-            file_model: FileModel::new(current_dir, icons),
+            active_tab: 0,
+            file_models: vec![
+                FileModel::new(home.clone(), icons.clone()),
+                FileModel::new(home.clone(), icons.clone()),
+                FileModel::new(home, icons),
+            ],
+            side_bar_model: SideBarModel::new(),
         }
     }
 }

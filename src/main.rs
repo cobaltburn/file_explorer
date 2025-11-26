@@ -13,7 +13,6 @@ fn main() -> iced::Result {
         .with(EnvFilter::new("file_explorer=debug,error"))
         .with(tracing_subscriber::fmt::layer())
         .init();
-    log::info!("logging enabled");
 
     app::run()
 }
