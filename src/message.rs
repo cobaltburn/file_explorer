@@ -3,6 +3,7 @@ use crate::{
     error::Error,
     model::{entry::Entry, explorer::Explorer},
 };
+use freedesktop_icons::default_theme_gtk;
 use iced::Task;
 use std::path::PathBuf;
 use tokio::fs;
@@ -59,9 +60,10 @@ impl From<ExplorerAction> for Message {
 pub async fn get_dir(path: PathBuf) -> Result<Vec<Entry>, Error> {
     let mut read_dir = fs::read_dir(&path).await?;
     let mut entries = Vec::new();
+    let theme = default_theme_gtk().unwrap_or_default();
 
     while let Some(entry) = read_dir.next_entry().await? {
-        entries.push(entry.path().into());
+        entries.push((entry.path(), theme.as_str()).into());
     }
     Ok(entries)
 }

@@ -8,19 +8,13 @@ pub struct Explorer {
     pub side_bar_model: SideBarModel,
 }
 
-// TODO deal with different icon locations
 impl Default for Explorer {
     fn default() -> Self {
         let home = env::home_dir().unwrap_or(PathBuf::from("/"));
-        let icons = home.join(".local/share/icons/Sweet-Purple/Places");
 
         Explorer {
             active_tab: 0,
-            file_models: vec![
-                FileModel::new(home.clone(), icons.clone()),
-                FileModel::new(home.clone(), icons.clone()),
-                FileModel::new(home, icons),
-            ],
+            file_models: vec![FileModel::new(home)],
             side_bar_model: SideBarModel::new(),
         }
     }

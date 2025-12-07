@@ -3,8 +3,8 @@ use crate::actions::file_action::FileAction;
 use crate::model::file_model::FileModel;
 use crate::{message::Message, model::explorer::Explorer};
 use iced::alignment::Horizontal;
-use iced::widget::{Column, Row, container, lazy, scrollable};
-use iced::{Alignment, Element, Length};
+use iced::widget::{Column, container, lazy, scrollable};
+use iced::{Element, Length};
 use iced_aw::{TabBar, Wrap};
 
 pub const SPACING: f32 = 10.0;
@@ -46,24 +46,21 @@ pub fn file_tab_bar(
 }
 
 pub fn file_window(file_model: &FileModel) -> Element<'_, FileAction> {
-    container(lazy(
-        (&file_model.entries, &file_model.icons),
-        |(entries, icons)| {
-            let image_size = file_model.image_size;
-            let entries: Vec<_> = entries
-                .iter()
-                .map(|e| e.entry_container(icons, image_size))
-                .collect();
+    container(lazy(&file_model.entries, move |entries| {
+        let image_size = file_model.image_size;
+        let entries: Vec<_> = entries
+            .iter()
+            .map(|e| e.entry_container(image_size))
+            .collect();
 
-            scrollable(
-                Wrap::with_elements(entries)
-                    .spacing(SPACING)
-                    .padding(5)
-                    .width_items(Length::Fill),
-            )
-            .anchor_top()
-        },
-    ))
+        scrollable(
+            Wrap::with_elements(entries)
+                .spacing(SPACING)
+                .padding(5)
+                .width_items(Length::Fill),
+        )
+        .anchor_top()
+    }))
     .align_x(Horizontal::Center)
     .height(Length::Fill)
     .width(Length::Fill)

@@ -4,9 +4,8 @@ use crate::components::buttons::hovered;
 use crate::model::top_bar_model::{TopBar, UrlBar};
 use crate::{components::buttons::svg_button, model::explorer::Explorer};
 use iced::Element;
-use iced::widget::{Button, button, container, row, scrollable, svg, text_input};
+use iced::widget::{Button, button, combo_box, container, row, svg};
 use iced::{Length, widget::Container};
-use iced_aw::DropDown;
 use std::ops::Not;
 use std::path::PathBuf;
 
@@ -51,26 +50,17 @@ pub fn top_bar(
     .into()
 }
 
-pub fn url_bar_input(model @ TopBar { url_bar, .. }: &TopBar) -> Container<'_, FileAction> {
-    let underlay = text_input("/", url_bar.url())
-        .on_input(|p| FileAction::UpdateUrl(p))
-        .on_submit(FileAction::Search)
-        .size(14);
-    let overlay = url_bar_overplay(model);
-
-    let drop_down =
-        DropDown::new(underlay, overlay, *url_bar.active()).on_dismiss(FileAction::Dismiss);
-
-    container(drop_down)
-        .height(Length::Fill)
-        .width(Length::Fill)
-}
-
-pub fn url_bar_overplay(model: &TopBar) -> Container<'_, FileAction> {
-    container(scrollable(model.search_urls_options()))
-        .width(Length::Fill)
-        .style(container::bordered_box)
-        .max_height(200)
+pub fn url_bar_input(TopBar { url_bar, .. }: &TopBar) -> Container<'_, FileAction> {
+    let UrlBar::Search { url, urls } = url_bar else {
+        panic!();
+    };
+    container(
+        combo_box(urls, url, Some(url), FileAction::Search)
+            .on_input(|p| FileAction::UpdateUrl(p))
+            .size(14.0),
+    )
+    .height(Length::Fill)
+    .width(Length::Fill)
 }
 
 pub fn url_bar_buttons(model: &TopBar) -> Container<'_, FileAction> {
@@ -81,7 +71,7 @@ pub fn url_bar_buttons(model: &TopBar) -> Container<'_, FileAction> {
 
 pub fn edit_button(url_bar: &UrlBar) -> Button<'_, FileAction> {
     let (img_path, action) = match url_bar {
-        UrlBar::Search { .. } => ("./icons/check-mark.svg", FileAction::Search),
+        UrlBar::Search { url, .. } => ("./icons/check-mark.svg", FileAction::Search(url.clone())),
         UrlBar::Select { .. } => ("./icons/edit-mark.svg", FileAction::SearchMode),
     };
 

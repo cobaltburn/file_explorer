@@ -5,7 +5,7 @@ use crate::{
 use iced::{
     Length, Padding,
     alignment::Vertical,
-    widget::{Column, Row, button, container, row, svg, text},
+    widget::{Row, button, combo_box, container, row, svg, text},
 };
 use std::{
     collections::VecDeque,
@@ -61,41 +61,17 @@ impl TopBar {
 
         path_row
     }
-
-    pub fn search_urls_options(&self) -> Column<'_, FileAction> {
-        let mut paths = Vec::new();
-        if self.url_bar.url().ends_with('/') {
-            paths = self.search_urls.iter().collect();
-        } else if let Some(path) = PathBuf::from(self.url_bar.url()).file_name() {
-            let path = path.to_string_lossy().to_string();
-            paths = self
-                .search_urls
-                .iter()
-                .filter(|&dir| {
-                    dir.file_name().is_some_and(|name| {
-                        name.to_string_lossy().to_lowercase().starts_with(&path)
-                    })
-                })
-                .collect();
-        }
-
-        paths
-            .into_iter()
-            .map(|path| {
-                button(text(path.to_string_lossy()))
-                    .on_press(FileAction::UpdateUrl(path.to_string_lossy().into_owned()).into())
-                    .style(hovered)
-                    .width(Length::Fill)
-                    .into()
-            })
-            .collect()
-    }
 }
 
 #[derive(Debug, Clone)]
 pub enum UrlBar {
-    Search { url: String, active: bool },
-    Select { url: String },
+    Search {
+        url: String,
+        urls: combo_box::State<String>,
+    },
+    Select {
+        url: String,
+    },
 }
 
 impl UrlBar {
@@ -106,44 +82,39 @@ impl UrlBar {
         }
     }
 
-    pub fn active(&self) -> &bool {
+    pub fn mut_url(&mut self) -> &mut String {
         match self {
-            UrlBar::Search { active, .. } => active,
-            UrlBar::Select { .. } => &false,
+            UrlBar::Search { url, .. } => url,
+            UrlBar::Select { url } => url,
         }
     }
 
     pub fn to_select(&mut self) {
         let url = match self {
             UrlBar::Search { url, .. } => url,
-            UrlBar::Select { url } => url,
+            UrlBar::Select { .. } => return,
         };
         let url = mem::take(url);
         mem::swap(self, &mut UrlBar::Select { url });
     }
 
     pub fn to_search(&mut self) {
-        let url = match self {
-            UrlBar::Search { url, .. } => url,
-            UrlBar::Select { url } => url,
-        };
+        let url = self.mut_url();
         let url = mem::take(url);
-        mem::swap(self, &mut UrlBar::Search { url, active: false });
-    }
-
-    pub fn dismiss(&mut self) {
-        match self {
-            UrlBar::Search { active, .. } => *active = false,
-            UrlBar::Select { .. } => (),
-        }
+        mem::swap(
+            self,
+            &mut UrlBar::Search {
+                urls: combo_box::State::with_selection(Vec::new(), Some(&url)),
+                url,
+            },
+        );
     }
 
     pub fn edit_url(&mut self, new_url: String) {
         match self {
             UrlBar::Select { url } => *url = new_url,
-            UrlBar::Search { url, active } => {
+            UrlBar::Search { url, .. } => {
                 *url = new_url;
-                *active = true;
             }
         }
     }
